@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actionFor, buildForm, describeEntity, findItems, groupOf, inScope, normalize, normalizeConfig, searchable, sortItems, textsFor } from "../dist/mc-entity-finder-card.js";
+import { actionFor, buildForm, describeEntity, findItems, groupOf, inScope, normalize, normalizeConfig, searchable, sortItems, TEXTS, textsFor } from "../dist/mc-entity-finder-card.js";
 import { createHass } from "./fixture.js";
 
 const hass = createHass();
@@ -87,8 +87,12 @@ test("locks and garage doors have no one-tap action", () => {
   assert.equal(actionFor(hass.states["scene.movie_night"]).service, "turn_on");
 });
 
+test("ligatures and apostrophes do not matter", () => {
+  assert.equal(normalize("Lampe de l’œuvre"), "lampe de l'oeuvre");
+});
+
 test("every field of the settings page has a label in every language", () => {
-  for (const language of ["en", "de"]) {
+  for (const language of Object.keys(TEXTS)) {
     const form = buildForm(createHass(language));
     const check = (fields) => fields.forEach((field) => {
       assert.ok(field.title || form.computeLabel(field), `${language}: ${field.name}`);
@@ -96,7 +100,24 @@ test("every field of the settings page has a label in every language", () => {
     });
     check(form.schema);
   }
-  const keys = (value) => Object.entries(value).flatMap(([key, child]) => (typeof child === "object" ? keys(child).map((name) => `${key}.${name}`) : key));
-  assert.deepEqual(keys(textsFor("de")), keys(textsFor("en")));
   assert.ok(buildForm(undefined).schema.length, "works without a running frontend");
+});
+
+test("every language has all texts with the same placeholders", () => {
+  const flatten = (texts, path = "") => Object.entries(texts).flatMap(([key, value]) =>
+    typeof value === "object" ? flatten(value, `${path}${key}.`) : [[path + key, value]]);
+  const outline = (texts) => Object.fromEntries(flatten(texts).map(([key, text]) => [key, (text.match(/\{\w+\}/g) || []).sort()]));
+  for (const [language, texts] of Object.entries(TEXTS)) {
+    assert.equal(language, language.toLowerCase(), "language codes are lower case");
+    assert.deepEqual(outline(texts), outline(TEXTS.en), language);
+    for (const [key, text] of flatten(texts)) assert.ok(text.trim(), `${language}: ${key} is empty`);
+  }
+});
+
+test("the language is chosen by its code, with English as fallback", () => {
+  assert.equal(textsFor("de"), TEXTS.de);
+  assert.equal(textsFor("fr-CA"), TEXTS.fr);
+  assert.equal(textsFor("xx"), TEXTS.en);
+  assert.equal(textsFor(undefined), TEXTS.en);
+  assert.throws(() => normalizeConfig({ max_results: 0 }, TEXTS.fr), /nombre entier/);
 });

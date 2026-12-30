@@ -11,8 +11,14 @@ const CARD_TYPE = "mc-entity-finder-card";
 
 /* ---------------------------------------------------------------- texts -- */
 
-const TEXTS = {
+/**
+ * One block per language. To add a language, copy the "en" block, use the language code as its key
+ * (like "nl", or "pt-br" for a regional variant) and translate the values. Keep the {placeholders}.
+ * `npm test` reports anything that is missing.
+ */
+export const TEXTS = {
   en: {
+    description: "Search, filter and control entities. Choose what is searchable by label, type, area, device and state.",
     placeholder: "Search by {fields}",
     placeholder_any: "Search",
     fields: { name: "name", entity_id: "entity ID", area: "area", floor: "floor", device: "device", label: "label", domain: "type", state: "state" },
@@ -49,8 +55,15 @@ const TEXTS = {
       all: "All filled fields", any: "At least one filled field",
       state: "State", domain: "Type", area: "Area", label: "Label", name: "Name", active: "Active first", recent: "Last changed",
     },
+    errors: {
+      config: "Invalid configuration",
+      count: '"{key}" must be a whole number of at least {min}',
+      choice: '"{value}" is not valid for "{key}". Use: {allowed}',
+      scope: '"{key}" must contain fields like "domains" or "labels"',
+    },
   },
   de: {
+    description: "Entitäten suchen, filtern und steuern. Einstellbar nach Label, Typ, Bereich, Gerät und Status.",
     placeholder: "Suchen nach {fields}",
     placeholder_any: "Suchen",
     fields: { name: "Name", entity_id: "Entitäts-ID", area: "Bereich", floor: "Etage", device: "Gerät", label: "Label", domain: "Typ", state: "Status" },
@@ -87,11 +100,70 @@ const TEXTS = {
       all: "Allen ausgefüllten Feldern", any: "Mindestens einem ausgefüllten Feld",
       state: "Status", domain: "Typ", area: "Bereich", label: "Label", name: "Name", active: "Aktive zuerst", recent: "Letzter Änderung",
     },
+    errors: {
+      config: "Ungültige Konfiguration",
+      count: "„{key}“ muss eine ganze Zahl ab {min} sein",
+      choice: "„{value}“ ist für „{key}“ nicht gültig. Möglich sind: {allowed}",
+      scope: "„{key}“ muss Felder wie „domains“ oder „labels“ enthalten",
+    },
+  },
+  fr: {
+    description: "Rechercher, filtrer et contrôler des entités. Choisissez ce qui est accessible par étiquette, type, pièce, appareil et état.",
+    placeholder: "Rechercher par {fields}",
+    placeholder_any: "Rechercher",
+    fields: { name: "nom", entity_id: "ID d'entité", area: "pièce", floor: "étage", device: "appareil", label: "étiquette", domain: "type", state: "état" },
+    all: "Toutes", on: "Activé", off: "Désactivé", active: "Actives", inactive: "Inactives", gone: "Indisponibles",
+    any_domain: "Tous les types", any_area: "Toutes les pièces", any_label: "Toutes les étiquettes",
+    none: "Aucun résultat.",
+    empty_scope: "Aucune entité ne correspond aux paramètres de cette carte.",
+    waiting: "{count} entités, nombre minimal de caractères à saisir\u00a0: {min}",
+    more: "Afficher {count} de plus",
+    scope: "Entités accessibles à la recherche\u00a0: {count} sur {total}",
+    open: "Ouvrir", close: "Fermer", run: "Exécuter", press: "Appuyer", activate: "Activer",
+    toggle: "Basculer {name}", action: "{action}\u00a0: {name}", details: "Afficher les détails de {name}",
+    filter_group: "Filtrer par état",
+    form: {
+      title: "Titre", placeholder: "Texte indicatif",
+      include: "Ce qui peut être recherché", exclude: "Ce qui n'est jamais affiché", search: "Comportement de la recherche", display: "Apparence",
+      match: "Une entité doit correspondre à", domains: "Types d'entité", labels: "Étiquettes", areas: "Pièces", floors: "Étages",
+      devices: "Appareils", integrations: "Intégrations", device_classes: "Classes d'appareil", states: "États",
+      entities: "Entités individuelles", patterns: "Texte dans l'ID d'entité",
+      hide_technical: "Masquer les entités de configuration, de diagnostic et masquées", hide_unavailable: "Masquer les entités indisponibles",
+      search_in: "Rechercher dans", min_chars: "Afficher les résultats à partir de ce nombre de caractères", filters: "Filtres rapides",
+      max_results: "Résultats affichés à la fois", sort: "Trier par", compact: "Liste compacte", show_actions: "Afficher les boutons de commande", show_entity_id: "Afficher l'ID d'entité",
+    },
+    help: {
+      include: "Laissez tout vide pour rechercher parmi toutes les entités.",
+      match: "Plusieurs valeurs dans un même champ signifient toujours\u00a0: une seule suffit.",
+      labels: "S'applique aussi aux entités dont l'appareil ou la pièce porte l'étiquette.",
+      states: "Par exemple on, open ou playing. L'entité n'est accessible à la recherche que tant qu'elle a cet état.",
+      entities_include: "Toujours accessibles à la recherche, même si les autres champs ne correspondent pas.",
+      patterns: "Par exemple _child_lock. Utilisez * comme caractère générique, comme dans switch.*_led.",
+      min_chars: "Avec 0, la liste s'affiche immédiatement.",
+    },
+    options: {
+      all: "Tous les champs remplis", any: "Au moins un champ rempli",
+      state: "État", domain: "Type", area: "Pièce", label: "Étiquette", name: "Nom", active: "Actives d'abord", recent: "Dernière modification",
+    },
+    errors: {
+      config: "Configuration non valide",
+      count: "«\u00a0{key}\u00a0» doit être un nombre entier supérieur ou égal à {min}",
+      choice: "«\u00a0{value}\u00a0» n'est pas valide pour «\u00a0{key}\u00a0». Valeurs possibles\u00a0: {allowed}",
+      scope: "«\u00a0{key}\u00a0» doit contenir des champs comme «\u00a0domains\u00a0» ou «\u00a0labels\u00a0»",
+    },
   },
 };
 
-export const textsFor = (language) => TEXTS[String(language || "en").toLowerCase().split("-")[0]] || TEXTS.en;
+/** Texts for a language code. "fr-CA" falls back to "fr", unknown languages to English. */
+export const textsFor = (language) => {
+  const code = String(language || "en").toLowerCase();
+  return TEXTS[code] || TEXTS[code.split("-")[0]] || TEXTS.en;
+};
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+
+/** The running frontend, for the places where Home Assistant does not hand it over. */
+const currentHass = () => globalThis.document?.querySelector("home-assistant")?.hass;
+const currentLanguage = () => currentHass()?.language || globalThis.navigator?.language;
 
 /* --------------------------------------------------------------- config -- */
 
@@ -116,41 +188,41 @@ const DEFAULTS = {
 
 const toList = (value) => (value == null || value === "" ? [] : Array.isArray(value) ? value : [value]).map(String);
 
-const toCount = (value, fallback, min, key) => {
+const toCount = (value, fallback, min, key, t) => {
   if (value == null || value === "") return fallback;
   const number = Number(value);
-  if (!Number.isInteger(number) || number < min) throw new Error(`"${key}" must be a whole number of at least ${min}`);
+  if (!Number.isInteger(number) || number < min) throw new Error(fill(t.errors.count, { key, min }));
   return number;
 };
 
-const choices = (value, allowed, key) => {
+const choices = (value, allowed, key, t) => {
   const list = toList(value);
   const wrong = list.find((item) => !allowed.includes(item));
-  if (wrong !== undefined) throw new Error(`"${wrong}" is not valid for "${key}". Use: ${allowed.join(", ")}`);
+  if (wrong !== undefined) throw new Error(fill(t.errors.choice, { value: wrong, key, allowed: allowed.join(", ") }));
   return list;
 };
 
-const normalizeScope = (scope, key) => {
-  if (scope != null && (typeof scope !== "object" || Array.isArray(scope))) throw new Error(`"${key}" must contain fields like "domains" or "labels"`);
+const normalizeScope = (scope, key, t) => {
+  if (scope != null && (typeof scope !== "object" || Array.isArray(scope))) throw new Error(fill(t.errors.scope, { key }));
   return Object.fromEntries(LIST_KEYS.map((name) => [name, toList(scope?.[name])]));
 };
 
-/** Checks the configuration and fills in every default. */
-export const normalizeConfig = (config) => {
-  if (!config || typeof config !== "object") throw new Error("Invalid configuration");
+/** Checks the configuration and fills in every default. Errors use the given texts. */
+export const normalizeConfig = (config, t = TEXTS.en) => {
+  if (!config || typeof config !== "object") throw new Error(t.errors.config);
   const merged = { ...DEFAULTS };
   for (const [key, value] of Object.entries(config)) if (value !== undefined && value !== null) merged[key] = value;
-  const include = normalizeScope(config.include, "include");
-  const [match] = choices(config.include?.match ?? "all", ["all", "any"], "match");
-  const [sort] = choices(merged.sort, SORTS, "sort");
+  const include = normalizeScope(config.include, "include", t);
+  const [match] = choices(config.include?.match ?? "all", ["all", "any"], "match", t);
+  const [sort] = choices(merged.sort, SORTS, "sort", t);
   return {
     ...merged,
     include: { ...include, match },
-    exclude: normalizeScope(config.exclude, "exclude"),
-    search_in: choices(merged.search_in, SEARCH_FIELDS, "search_in"),
-    filters: choices(merged.filters, FILTERS, "filters"),
-    min_chars: toCount(config.min_chars, DEFAULTS.min_chars, 0, "min_chars"),
-    max_results: toCount(config.max_results, DEFAULTS.max_results, 1, "max_results"),
+    exclude: normalizeScope(config.exclude, "exclude", t),
+    search_in: choices(merged.search_in, SEARCH_FIELDS, "search_in", t),
+    filters: choices(merged.filters, FILTERS, "filters", t),
+    min_chars: toCount(config.min_chars, DEFAULTS.min_chars, 0, "min_chars", t),
+    max_results: toCount(config.max_results, DEFAULTS.max_results, 1, "max_results", t),
     sort,
   };
 };
@@ -166,6 +238,9 @@ export const normalize = (text) =>
     .replace(/ö/g, "oe")
     .replace(/ü/g, "ue")
     .replace(/ß/g, "ss")
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
+    .replace(/’/g, "'")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[_.]/g, " ");
@@ -308,12 +383,9 @@ const COMMON_DOMAINS = ["automation", "binary_sensor", "button", "camera", "clim
 
 const domainName = (hass, domain) => hass?.localize?.(`component.${domain}.title`) || domain.replace(/_/g, " ");
 
-/** The form is static, so the lists come from the running frontend when it can be reached. */
-const currentHass = () => globalThis.document?.querySelector("home-assistant")?.hass;
-
 /** Builds the settings page. Home Assistant renders it with its own controls. */
 export const buildForm = (hass) => {
-  const t = textsFor(hass?.language || globalThis.navigator?.language);
+  const t = textsFor(hass?.language || currentLanguage());
   const states = Object.values(hass?.states || {});
   const unique = (values, fallback = []) => {
     const list = [...new Set(values.filter(Boolean))].sort();
@@ -463,7 +535,7 @@ export class EntityFinderCard extends Base {
   }
 
   setConfig(config) {
-    this._config = normalizeConfig(config);
+    this._config = normalizeConfig(config, textsFor(this._hass?.language || currentLanguage()));
     this._limit = this._config.max_results;
     for (const key of FILTERS) if (!this._config.filters.includes(key)) this._picked[key] = key === "state" ? "all" : "";
     this._items.clear();
@@ -615,7 +687,7 @@ export class EntityFinderCard extends Base {
     item.group = groupOf(item.stateObj);
     item.stateText = hass.formatEntityState?.(item.stateObj) ?? item.stateObj.state;
     if (item.domain === "light" && item.group === "on" && item.stateObj.attributes.brightness != null) {
-      item.stateText += ` ${Math.round((item.stateObj.attributes.brightness / 255) * 100)} %`;
+      item.stateText += ` ${(item.stateObj.attributes.brightness / 255).toLocaleString(hass.language, { style: "percent" })}`;
     }
     const fields = {
       name: item.name,
@@ -753,13 +825,13 @@ export class EntityFinderCard extends Base {
 if (globalThis.customElements && !customElements.get(CARD_TYPE)) {
   customElements.define(CARD_TYPE, EntityFinderCard);
   window.customCards = window.customCards || [];
-  const german = textsFor(navigator.language) === TEXTS.de;
   window.customCards.push({
     type: CARD_TYPE,
     name: "MC Entity Finder Card",
-    description: german
-      ? "Entitäten suchen, filtern und steuern. Einstellbar nach Label, Typ, Bereich, Gerät und Status."
-      : "Search, filter and control entities. Choose what is searchable by label, type, area, device and state.",
+    // Read when the card picker opens, because the language is not known yet while this file loads.
+    get description() {
+      return textsFor(currentLanguage()).description;
+    },
     preview: true,
   });
 }

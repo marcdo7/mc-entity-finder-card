@@ -8,7 +8,8 @@ A search box for your Home Assistant dashboard. Find an entity by typing a few l
 
 - Set up entirely in the visual editor, no YAML needed
 - Finds "Küche" whether you type `küche`, `kueche` or `kuche`
-- Follows your theme, works with a keyboard, English and German
+- Follows your theme, works with a keyboard
+- Available in English, German and French
 
 <!-- ha-marketplace:exclude-start -->
 
@@ -115,6 +116,12 @@ The card is one plain JavaScript file without dependencies or a build step: `dis
 npm test                       # tests of the search and filter rules
 python3 -m http.server 8765    # then open http://localhost:8765/test/demo.html
 ```
+
+### Translations
+
+The card uses the language set in your Home Assistant profile, and English if that language is not available yet.
+
+To add a language, open `dist/mc-entity-finder-card.js`, copy the `en` block in `TEXTS`, and use the language code as its key, for example `nl`. Translate the values and keep placeholders such as `{count}` as they are. `npm test` tells you if something is missing. To see the result, open the demo page with `?lang=nl` at the end of the address.
 
 ## Use of AI
 
