@@ -1,0 +1,11 @@
+{
+  "name": "mc-entity-finder-card",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Search, filter and control Home Assistant entities from a dashboard card",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>MC Entity Finder Card demo</title>
+<style>
+  body { margin: 0; padding: 24px; font: 14px Roboto, system-ui, sans-serif; background: var(--bg);
+    --bg: #fafafa; --primary-color: #0288d1; --primary-text-color: #212121; --secondary-text-color: #616161;
+    --secondary-background-color: #f0f0f0; --divider-color: #d8d8d8; --card-background-color: #fff; --state-icon-color: #44739e; }
+  body.dark { --bg: #111; --primary-text-color: #e1e1e1; --secondary-text-color: #a8a8a8; --secondary-background-color: #2b2b2b;
+    --divider-color: #3a3a3a; --card-background-color: #1c1c1c; --primary-color: #03a9f4; }
+  ha-card { display: block; background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 12px; }
+</style>
+<body>
+<script type="module">
+  // Stand-in for the icon element of Home Assistant.
+  const COLORS = { light: "●", switch: "◉", cover: "▤", lock: "■", binary_sensor: "◫", sensor: "◔", scene: "▶" };
+  customElements.define("ha-state-icon", class extends HTMLElement {
+    set stateObj(stateObj) { this.textContent = COLORS[stateObj.entity_id.split(".")[0]] || "●"; this.style.fontSize = "20px"; }
+  });
+  const { createHass } = await import("./fixture.js");
+  await import("../dist/mc-entity-finder-card.js");
+  const params = new URLSearchParams(location.search);
+  document.body.classList.toggle("dark", params.has("dark"));
+  const hass = createHass(params.get("lang") || "en");
+  window.calls = [];
+  hass.formatEntityState = (s) => s.attributes.unit_of_measurement ? `${s.state} ${s.attributes.unit_of_measurement}` : s.state[0].toUpperCase() + s.state.slice(1);
+  hass.callWS = async () => [{ label_id: "cozy", name: "Cozy evening" }, { label_id: "battery", name: "Battery" }];
+  hass.callService = (...args) => window.calls.push(args);
+  const card = document.createElement("mc-entity-finder-card");
+  card.setConfig(JSON.parse(params.get("config") || '{"title":"Find anything","filters":["state","domain","area","label"]}'));
+  card.hass = hass;
+  document.body.append(card);
+  Object.assign(window, { card, hass });
+</script>
+</body>
