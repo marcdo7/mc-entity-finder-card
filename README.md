@@ -17,9 +17,13 @@ A search box for your Home Assistant dashboard. Find an entity by typing a few l
 
 Requires Home Assistant 2026.11 or newer.
 
+Go to **Settings** > **Marketplace**, search for **MC Entity Finder Card**, and install it.
+
+If the search does not find it, open the repository directly:
+
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=marcdo7&repository=mc-entity-finder-card&category=plugin)
 
-Or by hand: go to **Settings** > **Marketplace** > **Add from link**, and enter the address of this repository.
+Or select **Add from link** in the Marketplace and enter the address of this repository.
 
 <!-- ha-marketplace:exclude-end -->
 
